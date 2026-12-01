@@ -55,6 +55,11 @@ SOURCES += \
     src/viewtools.cpp \
     src/encodingspeculator.cpp \
     src/gloggapp.cpp \
+    src/vectorlog/vlogsconfig.cpp \
+    src/vectorlog/vlogsclient.cpp \
+    src/vectorlog/vlogsquerytask.cpp \
+    src/vectorlog/vlogsquerywidget.cpp \
+    src/vectorlog/vlogsquerydialog.cpp \
 
 INCLUDEPATH += src/
 
@@ -103,6 +108,11 @@ HEADERS += \
     src/viewtools.h \
     src/encodingspeculator.h \
     src/gloggapp.h \
+    src/vectorlog/vlogsconfig.h \
+    src/vectorlog/vlogsclient.h \
+    src/vectorlog/vlogsquerytask.h \
+    src/vectorlog/vlogsquerywidget.h \
+    src/vectorlog/vlogsquerydialog.h \
 
 isEmpty(BOOST_PATH) {
     message(Building using system dynamic Boost libraries)
@@ -134,6 +144,7 @@ else {
 
 FORMS += src/optionsdialog.ui
 FORMS += src/filtersdialog.ui
+FORMS += src/vectorlog/vlogsquerydialog.ui
 
 macx {
     # Icon for Mac

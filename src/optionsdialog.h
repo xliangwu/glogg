@@ -58,6 +58,7 @@ class OptionsDialog : public QDialog, public Ui::OptionsDialog
     void setupRegexp();
     void setupIncremental();
     void setupPolling();
+    void setupVLogs();
 
     int getRegexpIndex( SearchRegexpType syntax ) const;
     SearchRegexpType getRegexpTypeFromIndex( int index ) const;

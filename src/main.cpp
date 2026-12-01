@@ -42,6 +42,7 @@ using namespace std;
 #include "mainwindow.h"
 #include "savedsearches.h"
 #include "loadingstatus.h"
+#include "vectorlog/vlogsconfig.h"
 
 #include "externalcom.h"
 
@@ -231,6 +232,8 @@ int main(int argc, char *argv[])
             std::make_shared<SavedSearches>(), QString( "savedSearches" ) );
     GetPersistentInfo().registerPersistable(
             std::make_shared<RecentFiles>(), QString( "recentFiles" ) );
+    GetPersistentInfo().registerPersistable(
+            std::make_shared<VLogsConfig>(), QString( "vlogsConfig" ) );
 #ifdef GLOGG_SUPPORTS_VERSION_CHECKING
     GetPersistentInfo().registerPersistable(
             std::make_shared<VersionCheckerConfig>(), QString( "versionChecker" ) );

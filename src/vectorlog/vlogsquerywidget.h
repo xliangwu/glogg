@@ -1,0 +1,66 @@
+#ifndef VLOGSQUERYWIDGET_H
+#define VLOGSQUERYWIDGET_H
+
+#include <QWidget>
+#include <QComboBox>
+#include <QLineEdit>
+#include <QToolButton>
+#include <QDateTimeEdit>
+#include <QLabel>
+#include <QHBoxLayout>
+#include <QVBoxLayout>
+
+#include "vlogsconfig.h"
+
+class VLogsQueryWidget : public QWidget {
+    Q_OBJECT
+
+  public:
+    VLogsQueryWidget( QWidget* parent = nullptr );
+
+    // 从配置刷新服务下拉框
+    void refreshServices( const QList<VLogsService>& services );
+
+    // 设置忙碌状态（查询进行中）
+    void setBusy( bool busy );
+
+    // 显示错误信息
+    void showError( const QString& message );
+    void clearError();
+
+  signals:
+    // 用户点击查询
+    void queryRequested( const VLogsService& service,
+                         const QString& keyword,
+                         const QString& start,
+                         const QString& end );
+    // 用户点击停止
+    void abortRequested();
+
+  private slots:
+    void onQueryClicked();
+    void onTimeRangeChanged( int index );
+    void onKeywordReturnPressed();
+
+  private:
+    void setupUi();
+    QString getStartTime() const;
+    QString getEndTime() const;
+
+    QComboBox*    serviceCombo_;
+    QLineEdit*    keywordEdit_;
+    QComboBox*    timeRangeCombo_;
+    QToolButton*  queryButton_;
+    QToolButton*  stopButton_;
+    QLabel*       errorLabel_;
+
+    // 自定义时间区域
+    QWidget*       customTimeWidget_;
+    QDateTimeEdit* startDateTime_;
+    QDateTimeEdit* endDateTime_;
+
+    // 当前服务列表（与 combo index 对应）
+    QList<VLogsService> services_;
+};
+
+#endif

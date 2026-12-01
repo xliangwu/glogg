@@ -259,6 +259,77 @@
        </item>
       </layout>
      </widget>
+     <widget class="QWidget" name="vlogs_tab">
+      <attribute name="title">
+       <string>VictoriaLogs</string>
+      </attribute>
+      <layout class="QVBoxLayout" name="verticalLayout_vlogs">
+       <item>
+        <widget class="QGroupBox" name="vlogsAuthBox">
+         <property name="title">
+          <string>认证</string>
+         </property>
+         <layout class="QFormLayout" name="formLayout_vlogs_auth">
+          <item row="0" column="0">
+           <widget class="QLabel" name="vlogsUsernameLabel">
+            <property name="text"><string>用户名:</string></property>
+           </widget>
+          </item>
+          <item row="0" column="1">
+           <widget class="QLineEdit" name="vlogsUsernameEdit"/>
+          </item>
+          <item row="1" column="0">
+           <widget class="QLabel" name="vlogsPasswordLabel">
+            <property name="text"><string>密码:</string></property>
+           </widget>
+          </item>
+          <item row="1" column="1">
+           <widget class="QLineEdit" name="vlogsPasswordEdit">
+            <property name="echoMode"><enum>QLineEdit::Password</enum></property>
+           </widget>
+          </item>
+         </layout>
+        </widget>
+       </item>
+       <item>
+        <widget class="QGroupBox" name="vlogsServerBox">
+         <property name="title">
+          <string>服务器</string>
+         </property>
+         <layout class="QFormLayout" name="formLayout_vlogs_server">
+          <item row="0" column="0">
+           <widget class="QLabel" name="vlogsBaseUrlLabel">
+            <property name="text"><string>地址:</string></property>
+           </widget>
+          </item>
+          <item row="0" column="1">
+           <widget class="QLineEdit" name="vlogsBaseUrlEdit"/>
+          </item>
+          <item row="1" column="0">
+           <widget class="QLabel" name="vlogsLimitLabel">
+            <property name="text"><string>返回条数上限:</string></property>
+           </widget>
+          </item>
+          <item row="1" column="1">
+           <widget class="QSpinBox" name="vlogsLimitSpin">
+            <property name="minimum"><number>1</number></property>
+            <property name="maximum"><number>100000</number></property>
+            <property name="value"><number>5000</number></property>
+           </widget>
+          </item>
+         </layout>
+        </widget>
+       </item>
+       <item>
+        <spacer name="verticalSpacer_vlogs">
+         <property name="orientation"><enum>Qt::Vertical</enum></property>
+         <property name="sizeHint" stdset="0">
+          <size><width>20</width><height>40</height></size>
+         </property>
+        </spacer>
+       </item>
+      </layout>
+     </widget>
     </widget>
    </item>
    <item>

@@ -30,6 +30,9 @@
 #include "tabbedcrawlerwidget.h"
 #include "quickfindwidget.h"
 #include "quickfindmux.h"
+#include "vectorlog/vlogsquerywidget.h"
+#include "vectorlog/vlogsquerytask.h"
+#include "vectorlog/vlogsconfig.h"
 #ifdef GLOGG_SUPPORTS_VERSION_CHECKING
 #include "versionchecker.h"
 #endif
@@ -126,6 +129,16 @@ class MainWindow : public QMainWindow
     // Notify the user a new version is available
     void newVersionNotification( const QString& new_version );
 
+    // VictoriaLogs 远程查询
+    void executeVLogsQuery( const VLogsService& service,
+                            const QString& keyword,
+                            const QString& start, const QString& end );
+    void onVLogsFileReady( const QString& tempFilePath, const QString& tabTitle );
+    void onVLogsQueryFailed( const QString& errorMessage );
+    void onVLogsQueryStarted();
+    void onVLogsQueryFinished();
+    void manageVLogsServices();
+
   signals:
     // Is emitted when new settings must be used
     void optionsChanged();
@@ -144,6 +157,8 @@ class MainWindow : public QMainWindow
     void createToolBars();
     void createStatusBar();
     void createRecentFileToolTipTimer();
+    void setupVLogsQuery();
+    void refreshVLogsServices();
     void readSettings();
     void writeSettings();
     bool loadFile( const QString& fileName );
@@ -216,6 +231,12 @@ class MainWindow : public QMainWindow
 
     // The main widget
     TabbedCrawlerWidget mainTabWidget_;
+
+    // VictoriaLogs 远程查询
+    VLogsQueryWidget* vlogsQueryWidget_;
+    VLogsQueryTask* vlogsQueryTask_;
+    QHash<const ViewInterface*, QString> virtualFileMap_;
+    QAction* manageServicesAction;
 
     // Version checker
 #ifdef GLOGG_SUPPORTS_VERSION_CHECKING

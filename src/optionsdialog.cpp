@@ -24,6 +24,7 @@
 #include "log.h"
 #include "persistentinfo.h"
 #include "configuration.h"
+#include "vectorlog/vlogsconfig.h"
 
 static const uint32_t POLL_INTERVAL_MIN = 10;
 static const uint32_t POLL_INTERVAL_MAX = 3600000;
@@ -55,6 +56,7 @@ OptionsDialog::OptionsDialog( QWidget* parent ) : QDialog(parent)
 
     setupIncremental();
     setupPolling();
+    setupVLogs();
 }
 
 //
@@ -109,6 +111,17 @@ void OptionsDialog::setupIncremental()
 void OptionsDialog::setupPolling()
 {
     pollIntervalLineEdit->setEnabled( pollingCheckBox->isChecked() );
+}
+
+void OptionsDialog::setupVLogs()
+{
+    GetPersistentInfo().retrieve( QString( "vlogsConfig" ) );
+    auto config = Persistent<VLogsConfig>( "vlogsConfig" );
+
+    vlogsUsernameEdit->setText( config->username() );
+    vlogsPasswordEdit->setText( config->password() );
+    vlogsBaseUrlEdit->setText( config->baseUrl() );
+    vlogsLimitSpin->setValue( config->limit() );
 }
 
 // Convert a regexp type to its index in the list
@@ -224,6 +237,17 @@ void OptionsDialog::updateConfigFromDialog()
     config->setPollIntervalMs( poll_interval );
 
     config->setLoadLastSession( loadLastSessionCheckBox->isChecked() );
+
+    // VictoriaLogs 配置
+    {
+        auto vlogsConfig = Persistent<VLogsConfig>( "vlogsConfig" );
+        vlogsConfig->setUsername( vlogsUsernameEdit->text() );
+        vlogsConfig->setPassword( vlogsPasswordEdit->text() );
+        vlogsConfig->setBaseUrl( vlogsBaseUrlEdit->text() );
+        vlogsConfig->setLimit( vlogsLimitSpin->value() );
+        GetPersistentInfo().save( QString( "vlogsConfig" ) );
+    }
+
     emit optionsChanged();
 }
 

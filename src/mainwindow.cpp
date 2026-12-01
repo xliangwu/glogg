@@ -50,6 +50,9 @@
 #include "menuactiontooltipbehavior.h"
 #include "tabbedcrawlerwidget.h"
 #include "externalcom.h"
+#include "vectorlog/vlogsquerydialog.h"
+#include "vectorlog/vlogsconfig.h"
+#include "persistentinfo.h"
 
 // Returns the size in human readable format
 static QString readableSize( qint64 size );
@@ -171,6 +174,11 @@ MainWindow::MainWindow( std::unique_ptr<Session> session,
     QWidget* central_widget = new QWidget();
     QVBoxLayout* main_layout = new QVBoxLayout();
     main_layout->setContentsMargins( 0, 0, 0, 0 );
+
+    // VictoriaLogs 查询栏
+    setupVLogsQuery();
+    main_layout->addWidget( vlogsQueryWidget_ );
+
     main_layout->addWidget( &mainTabWidget_ );
     main_layout->addWidget( &quickFindWidget_ );
     central_widget->setLayout( main_layout );
@@ -395,7 +403,12 @@ void MainWindow::createMenus()
     toolsMenu = menuBar()->addMenu( tr("&Tools") );
     toolsMenu->addAction( filtersAction );
     toolsMenu->addSeparator();
+    manageServicesAction = new QAction( "服务管理...", this );
+    toolsMenu->addAction( manageServicesAction );
+    toolsMenu->addSeparator();
     toolsMenu->addAction( optionsAction );
+    connect( manageServicesAction, &QAction::triggered,
+             this, &MainWindow::manageVLogsServices );
 
     encodingMenu = menuBar()->addMenu( tr("En&coding") );
     encodingMenu->addAction( encodingAction[0] );
@@ -672,6 +685,13 @@ void MainWindow::closeTab( int index )
 
     assert( widget );
 
+    // 清理远程查询临时文件
+    ViewInterface* view = dynamic_cast<ViewInterface*>( widget );
+    if ( view && virtualFileMap_.contains( view ) ) {
+        QFile::remove( virtualFileMap_.value( view ) );
+        virtualFileMap_.remove( view );
+    }
+
     widget->stopLoading();
     mainTabWidget_.removeTab( index );
     session_->close( widget );
@@ -771,6 +791,12 @@ void MainWindow::newVersionNotification( const QString& new_version )
 // Closes the application
 void MainWindow::closeEvent( QCloseEvent *event )
 {
+    // 清理所有远程查询临时文件
+    for ( auto it = virtualFileMap_.begin(); it != virtualFileMap_.end(); ++it ) {
+        QFile::remove( it.value() );
+    }
+    virtualFileMap_.clear();
+
     writeSettings();
     event->accept();
 }
@@ -972,12 +998,16 @@ void MainWindow::writeSettings()
 {
     // Save the session
     // Generate the ordered list of widgets and their topLine
+    // 跳过远程查询 Tab（虚拟文件）
     std::vector<
             std::tuple<const ViewInterface*, uint64_t, std::shared_ptr<const ViewContextInterface>>
         > widget_list;
     for ( int i = 0; i < mainTabWidget_.count(); ++i )
     {
         auto view = dynamic_cast<const ViewInterface*>( mainTabWidget_.widget( i ) );
+        // 跳过远程查询结果 Tab
+        if ( virtualFileMap_.contains( view ) )
+            continue;
         widget_list.push_back( std::make_tuple(
                 view,
                 0UL,
@@ -1049,4 +1079,95 @@ static QString readableSize( qint64 size )
     output += QString(" ") + sizeStrs[i];
 
     return output;
+}
+
+//
+// VictoriaLogs 远程查询
+//
+
+void MainWindow::setupVLogsQuery()
+{
+    vlogsQueryWidget_ = new VLogsQueryWidget( this );
+    vlogsQueryTask_ = new VLogsQueryTask( this );
+
+    // 刷新服务列表
+    refreshVLogsServices();
+
+    // 信号连接
+    connect( vlogsQueryWidget_, &VLogsQueryWidget::queryRequested,
+             this, &MainWindow::executeVLogsQuery );
+    connect( vlogsQueryWidget_, &VLogsQueryWidget::abortRequested,
+             vlogsQueryTask_, &VLogsQueryTask::abort );
+    connect( vlogsQueryTask_, &VLogsQueryTask::fileReady,
+             this, &MainWindow::onVLogsFileReady );
+    connect( vlogsQueryTask_, &VLogsQueryTask::queryFailed,
+             this, &MainWindow::onVLogsQueryFailed );
+    connect( vlogsQueryTask_, &VLogsQueryTask::queryStarted,
+             this, &MainWindow::onVLogsQueryStarted );
+    connect( vlogsQueryTask_, &VLogsQueryTask::queryFinished,
+             this, &MainWindow::onVLogsQueryFinished );
+}
+
+void MainWindow::refreshVLogsServices()
+{
+    GetPersistentInfo().retrieve( QString( "vlogsConfig" ) );
+    auto config = Persistent<VLogsConfig>( "vlogsConfig" );
+    vlogsQueryWidget_->refreshServices( config->services() );
+}
+
+void MainWindow::executeVLogsQuery( const VLogsService& service,
+                                     const QString& keyword,
+                                     const QString& start,
+                                     const QString& end )
+{
+    GetPersistentInfo().retrieve( QString( "vlogsConfig" ) );
+    auto config = Persistent<VLogsConfig>( "vlogsConfig" );
+    vlogsQueryTask_->execute( service, keyword, start, end, *config );
+}
+
+void MainWindow::onVLogsFileReady( const QString& tempFilePath, const QString& tabTitle )
+{
+    try {
+        CrawlerWidget* crawler_widget = dynamic_cast<CrawlerWidget*>(
+            session_->open( tempFilePath.toStdString(),
+                []() { return new CrawlerWidget(); } ) );
+
+        int index = mainTabWidget_.addTab( crawler_widget, tabTitle );
+        mainTabWidget_.setCurrentIndex( index );
+
+        // 记录临时文件映射
+        ViewInterface* view = dynamic_cast<ViewInterface*>( crawler_widget );
+        virtualFileMap_.insert( view, tempFilePath );
+
+        // 连接 signal mux
+        signalMux_.setCurrentDocument( crawler_widget );
+    }
+    catch ( FileUnreadableErr& ) {
+        vlogsQueryWidget_->showError( "无法打开查询结果文件" );
+    }
+}
+
+void MainWindow::onVLogsQueryFailed( const QString& errorMessage )
+{
+    vlogsQueryWidget_->showError( errorMessage );
+}
+
+void MainWindow::onVLogsQueryStarted()
+{
+    vlogsQueryWidget_->clearError();
+    vlogsQueryWidget_->setBusy( true );
+}
+
+void MainWindow::onVLogsQueryFinished()
+{
+    vlogsQueryWidget_->setBusy( false );
+}
+
+void MainWindow::manageVLogsServices()
+{
+    VLogsQueryDialog dialog( this );
+    connect( &dialog, &VLogsQueryDialog::servicesChanged,
+             this, &MainWindow::refreshVLogsServices );
+    dialog.exec();
+    refreshVLogsServices();
 }

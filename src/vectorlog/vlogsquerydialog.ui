@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>VLogsQueryDialog</class>
+ <widget class="QDialog" name="VLogsQueryDialog">
+  <property name="geometry">
+   <rect><x>0</x><y>0</y><width>650</width><height>450</height></rect>
+  </property>
+  <property name="windowTitle">
+   <string>服务管理</string>
+  </property>
+  <layout class="QVBoxLayout" name="mainLayout">
+   <item>
+    <widget class="QSplitter" name="splitter">
+     <property name="orientation">
+      <enum>Qt::Horizontal</enum>
+     </property>
+     <widget class="QWidget" name="listPanel">
+      <layout class="QVBoxLayout" name="listLayout">
+       <item>
+        <widget class="QListWidget" name="serviceList"/>
+       </item>
+       <item>
+        <layout class="QHBoxLayout" name="listButtons">
+         <item>
+          <widget class="QPushButton" name="addButton">
+           <property name="text"><string>添加</string></property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QPushButton" name="removeButton">
+           <property name="text"><string>删除</string></property>
+          </widget>
+         </item>
+        </layout>
+       </item>
+      </layout>
+     </widget>
+     <widget class="QWidget" name="detailPanel">
+      <layout class="QFormLayout" name="detailLayout">
+       <item row="0" column="0">
+        <widget class="QLabel" name="nameLabel">
+         <property name="text"><string>名称:</string></property>
+        </widget>
+       </item>
+       <item row="0" column="1">
+        <widget class="QLineEdit" name="nameEdit"/>
+       </item>
+       <item row="1" column="0">
+        <widget class="QLabel" name="logTypeLabel">
+         <property name="text"><string>日志类型:</string></property>
+        </widget>
+       </item>
+       <item row="1" column="1">
+        <widget class="QComboBox" name="logTypeCombo">
+         <item><property name="text"><string>stdout</string></property></item>
+         <item><property name="text"><string>syslog</string></property></item>
+        </widget>
+       </item>
+       <item row="2" column="0">
+        <widget class="QLabel" name="k8sClusterLabel">
+         <property name="text"><string>k8sCluster:</string></property>
+        </widget>
+       </item>
+       <item row="2" column="1">
+        <widget class="QLineEdit" name="k8sClusterEdit"/>
+       </item>
+       <item row="3" column="0">
+        <widget class="QLabel" name="appNameLabel">
+         <property name="text"><string>app_name:</string></property>
+        </widget>
+       </item>
+       <item row="3" column="1">
+        <widget class="QLineEdit" name="appNameEdit"/>
+       </item>
+       <item row="4" column="0">
+        <widget class="QLabel" name="podProjectLabel">
+         <property name="text"><string>pod_project:</string></property>
+        </widget>
+       </item>
+       <item row="4" column="1">
+        <widget class="QLineEdit" name="podProjectEdit"/>
+       </item>
+       <item row="5" column="0">
+        <widget class="QLabel" name="fieldsLabel">
+         <property name="text"><string>fields:</string></property>
+        </widget>
+       </item>
+       <item row="5" column="1">
+        <widget class="QLineEdit" name="fieldsEdit">
+         <property name="placeholderText"><string>_time, pod_name, _msg</string></property>
+        </widget>
+       </item>
+      </layout>
+     </widget>
+    </widget>
+   </item>
+   <item>
+    <widget class="QDialogButtonBox" name="buttonBox">
+     <property name="standardButtons">
+      <set>QDialogButtonBox::Ok|QDialogButtonBox::Cancel|QDialogButtonBox::Apply</set>
+     </property>
+    </widget>
+   </item>
+  </layout>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>
