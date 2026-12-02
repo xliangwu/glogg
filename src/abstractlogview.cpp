@@ -39,6 +39,13 @@
 #include <QAction>
 #include <QtCore>
 #include <QGestureEvent>
+#include <QJsonDocument>
+#include <QJsonParseError>
+#include <QDialog>
+#include <QTextEdit>
+#include <QVBoxLayout>
+#include <QDialogButtonBox>
+#include <QFontDatabase>
 
 #include "log.h"
 
@@ -381,6 +388,16 @@ void AbstractLogView::mousePressEvent( QMouseEvent* mouseEvent )
         // "Add to search" only makes sense in regexp mode
         if ( config->mainRegexpType() != ExtendedRegexp )
             addToSearchAction_->setEnabled( false );
+
+        // "json view" only makes sense when the clicked line contains
+        // a LOGBUSSTART|...|LOGBUSEND payload
+        jsonViewContent_.clear();
+        int clicked_line = convertCoordToLine( mouseEvent->y() );
+        if ( clicked_line >= 0 && clicked_line < logData->getNbLine() ) {
+            jsonViewContent_ = extractLogBusJson(
+                    logData->getLineString( clicked_line ) );
+        }
+        jsonViewAction_->setEnabled( !jsonViewContent_.isNull() );
 
         // Display the popup (blocking)
         popupMenu_->exec( QCursor::pos() );
@@ -1377,12 +1394,88 @@ void AbstractLogView::createMenu()
     connect( addToSearchAction_, SIGNAL( triggered() ),
             this, SLOT( addToSearch() ) );
 
+    jsonViewAction_ = new QAction( tr("json view"), this );
+    jsonViewAction_->setStatusTip(
+            tr("Show the LOGBUS JSON content of this line formatted") );
+    jsonViewAction_->setEnabled( false );
+    connect( jsonViewAction_, SIGNAL( triggered() ),
+            this, SLOT( showJsonView() ) );
+
     popupMenu_ = new QMenu( this );
     popupMenu_->addAction( copyAction_ );
     popupMenu_->addSeparator();
     popupMenu_->addAction( findNextAction_ );
     popupMenu_->addAction( findPreviousAction_ );
     popupMenu_->addAction( addToSearchAction_ );
+    popupMenu_->addSeparator();
+    popupMenu_->addAction( jsonViewAction_ );
+}
+
+// 提取行内 LOGBUSSTART|...|LOGBUSEND 之间的内容，无则返回 null QString
+QString AbstractLogView::extractLogBusJson( const QString& line )
+{
+    const QString startTag = "LOGBUSSTART";
+    const QString endTag   = "LOGBUSEND";
+
+    int start = line.indexOf( startTag );
+    if ( start < 0 )
+        return QString();
+
+    int end = line.indexOf( endTag, start + startTag.length() );
+    if ( end < 0 )
+        return QString();
+
+    QString inner = line.mid( start + startTag.length(),
+                              end - start - startTag.length() );
+
+    // 去掉包裹的分隔符 '|' 与空白
+    inner = inner.trimmed();
+    if ( inner.startsWith( '|' ) )
+        inner = inner.mid( 1 );
+    if ( inner.endsWith( '|' ) )
+        inner = inner.left( inner.length() - 1 );
+    inner = inner.trimmed();
+
+    if ( inner.isEmpty() )
+        return QString();
+
+    return inner;
+}
+
+void AbstractLogView::showJsonView()
+{
+    if ( jsonViewContent_.isNull() )
+        return;
+
+    QJsonParseError err;
+    const QJsonDocument doc =
+        QJsonDocument::fromJson( jsonViewContent_.toUtf8(), &err );
+
+    QString pretty;
+    if ( err.error == QJsonParseError::NoError ) {
+        pretty = QString::fromUtf8( doc.toJson( QJsonDocument::Indented ) );
+    }
+    else {
+        // 非法 JSON：原样展示
+        pretty = jsonViewContent_;
+    }
+
+    QDialog dialog( this );
+    dialog.setWindowTitle( tr( "JSON View" ) );
+    dialog.resize( 700, 500 );
+
+    auto* layout = new QVBoxLayout( &dialog );
+    auto* text = new QTextEdit( &dialog );
+    text->setReadOnly( true );
+    text->setFont( QFontDatabase::systemFont( QFontDatabase::FixedFont ) );
+    text->setPlainText( pretty );
+    layout->addWidget( text );
+
+    auto* buttons = new QDialogButtonBox( QDialogButtonBox::Close, &dialog );
+    connect( buttons, &QDialogButtonBox::rejected, &dialog, &QDialog::reject );
+    layout->addWidget( buttons );
+
+    dialog.exec();
 }
 
 void AbstractLogView::considerMouseHovering( int x_pos, int y_pos )
