@@ -34,7 +34,7 @@ void VLogsQueryWidget::setupUi()
 
     queryLayout->addWidget( new QLabel( "时间:" ) );
     timeRangeCombo_ = new QComboBox();
-    timeRangeCombo_->addItems( { "5m", "15m", "30m", "1h", "6h", "24h", "7d", "自定义..." } );
+    timeRangeCombo_->addItems( { "10m", "30m", "1h", "6h", "12h", "24h", "2d", "自定义..." } );
     queryLayout->addWidget( timeRangeCombo_ );
 
     queryButton_ = new QToolButton();
