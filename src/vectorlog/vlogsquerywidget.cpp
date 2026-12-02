@@ -16,6 +16,11 @@ void VLogsQueryWidget::setupUi()
     auto* queryLayout = new QHBoxLayout();
     queryLayout->setSpacing( 6 );
 
+    queryLayout->addWidget( new QLabel( "k8sCluster:" ) );
+    k8sClusterCombo_ = new QComboBox();
+    k8sClusterCombo_->setMinimumWidth( 100 );
+    queryLayout->addWidget( k8sClusterCombo_ );
+
     queryLayout->addWidget( new QLabel( "服务:" ) );
     serviceCombo_ = new QComboBox();
     serviceCombo_->setMinimumWidth( 120 );
@@ -93,11 +98,39 @@ void VLogsQueryWidget::refreshServices( const QList<VLogsService>& services )
     queryButton_->setEnabled( !services.isEmpty() );
 }
 
+void VLogsQueryWidget::refreshK8sClusters( const QStringList& clusters )
+{
+    // 保留当前选择
+    QString previous = selectedK8sCluster();
+
+    k8sClusterCombo_->clear();
+    // 第一项表示不限制（默认不选）
+    k8sClusterCombo_->addItem( "(不限)" );
+    for ( const auto& c : clusters ) {
+        QString trimmed = c.trimmed();
+        if ( !trimmed.isEmpty() )
+            k8sClusterCombo_->addItem( trimmed );
+    }
+
+    // 恢复之前的选择
+    int idx = k8sClusterCombo_->findText( previous );
+    k8sClusterCombo_->setCurrentIndex( idx >= 0 ? idx : 0 );
+}
+
+QString VLogsQueryWidget::selectedK8sCluster() const
+{
+    // 第一项 "(不限)" 表示未选择
+    if ( k8sClusterCombo_->currentIndex() <= 0 )
+        return QString();
+    return k8sClusterCombo_->currentText();
+}
+
 void VLogsQueryWidget::setBusy( bool busy )
 {
     queryButton_->setEnabled( !busy && !services_.isEmpty() );
     stopButton_->setEnabled( busy );
     keywordEdit_->setEnabled( !busy );
+    k8sClusterCombo_->setEnabled( !busy );
     serviceCombo_->setEnabled( !busy );
     timeRangeCombo_->setEnabled( !busy );
 }
@@ -126,7 +159,7 @@ void VLogsQueryWidget::onQueryClicked()
     }
 
     clearError();
-    emit queryRequested( services_.at( index ), keyword,
+    emit queryRequested( services_.at( index ), selectedK8sCluster(), keyword,
                          getStartTime(), getEndTime() );
 }
 

@@ -21,6 +21,9 @@ class VLogsQueryWidget : public QWidget {
     // 从配置刷新服务下拉框
     void refreshServices( const QList<VLogsService>& services );
 
+    // 从配置刷新 k8sCluster 下拉框
+    void refreshK8sClusters( const QStringList& clusters );
+
     // 设置忙碌状态（查询进行中）
     void setBusy( bool busy );
 
@@ -31,6 +34,7 @@ class VLogsQueryWidget : public QWidget {
   signals:
     // 用户点击查询
     void queryRequested( const VLogsService& service,
+                         const QString& k8sCluster,
                          const QString& keyword,
                          const QString& start,
                          const QString& end );
@@ -46,7 +50,9 @@ class VLogsQueryWidget : public QWidget {
     void setupUi();
     QString getStartTime() const;
     QString getEndTime() const;
+    QString selectedK8sCluster() const;
 
+    QComboBox*    k8sClusterCombo_;
     QComboBox*    serviceCombo_;
     QLineEdit*    keywordEdit_;
     QComboBox*    timeRangeCombo_;

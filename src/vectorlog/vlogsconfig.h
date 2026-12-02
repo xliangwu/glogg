@@ -13,9 +13,6 @@ struct VLogsService {
     QString name;           // 服务显示名称
     QString logType;        // "stdout" 或 "syslog"
 
-    // 通用参数
-    QString k8sCluster;     // k8scluster 索引字段（可选）
-
     // Syslog 参数
     QString appName;        // app_name 索引字段
 
@@ -43,6 +40,10 @@ class VLogsConfig : public Persistable {
     int limit() const { return limit_; }
     void setLimit( int limit ) { limit_ = limit; }
 
+    // k8sCluster 候选列表（逗号分隔字符串）
+    QString k8sClusters() const { return k8sClusters_; }
+    void setK8sClusters( const QString& clusters ) { k8sClusters_ = clusters; }
+
     // 服务列表
     const QList<VLogsService>& services() const { return services_; }
     void setServices( const QList<VLogsService>& services ) { services_ = services; }
@@ -56,6 +57,7 @@ class VLogsConfig : public Persistable {
     QString password_;
     QString baseUrl_;
     int limit_;
+    QString k8sClusters_;
     QList<VLogsService> services_;
 };
 

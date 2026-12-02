@@ -20,6 +20,7 @@ class VLogsQueryTask : public QObject {
 
     // 执行查询
     void execute( const VLogsService& service,
+                  const QString& k8sCluster,
                   const QString& keyword,
                   const QString& start,
                   const QString& end,
@@ -41,7 +42,9 @@ class VLogsQueryTask : public QObject {
     void onQueryFailed( const QString& errorMessage );
 
   private:
-    QString buildQuery( const VLogsService& service, const QString& keyword ) const;
+    QString buildQuery( const VLogsService& service,
+                        const QString& keyword,
+                        const QString& k8sCluster ) const;
     QString generateTempPath() const;
     QString generateTabTitle( const VLogsService& service ) const;
 

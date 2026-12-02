@@ -122,6 +122,7 @@ void OptionsDialog::setupVLogs()
     vlogsPasswordEdit->setText( config->password() );
     vlogsBaseUrlEdit->setText( config->baseUrl() );
     vlogsLimitSpin->setValue( config->limit() );
+    vlogsK8sClustersEdit->setText( config->k8sClusters() );
 }
 
 // Convert a regexp type to its index in the list
@@ -245,6 +246,7 @@ void OptionsDialog::updateConfigFromDialog()
         vlogsConfig->setPassword( vlogsPasswordEdit->text() );
         vlogsConfig->setBaseUrl( vlogsBaseUrlEdit->text() );
         vlogsConfig->setLimit( vlogsLimitSpin->value() );
+        vlogsConfig->setK8sClusters( vlogsK8sClustersEdit->text() );
         GetPersistentInfo().save( QString( "vlogsConfig" ) );
     }
 

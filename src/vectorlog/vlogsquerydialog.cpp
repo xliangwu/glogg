@@ -74,7 +74,6 @@ void VLogsQueryDialog::onServiceSelected( int row )
     if ( selectedRow_ >= 0 && selectedRow_ < services_.size() ) {
         services_[selectedRow_].name = nameEdit->text();
         services_[selectedRow_].logType = logTypeCombo->currentText();
-        services_[selectedRow_].k8sCluster = k8sClusterEdit->text();
         services_[selectedRow_].appName = appNameEdit->text();
         services_[selectedRow_].podProject = podProjectEdit->text();
         services_[selectedRow_].fields = fieldsEdit->text();
@@ -95,14 +94,12 @@ void VLogsQueryDialog::updateDetailPanel()
         const VLogsService& s = services_.at( selectedRow_ );
         nameEdit->setText( s.name );
         logTypeCombo->setCurrentText( s.logType );
-        k8sClusterEdit->setText( s.k8sCluster );
         appNameEdit->setText( s.appName );
         podProjectEdit->setText( s.podProject );
         fieldsEdit->setText( s.fields );
         detailPanel->setEnabled( true );
     } else {
         nameEdit->clear();
-        k8sClusterEdit->clear();
         appNameEdit->clear();
         podProjectEdit->clear();
         fieldsEdit->clear();
@@ -117,7 +114,6 @@ void VLogsQueryDialog::updateFieldVisibility()
     bool isStdout = ( logType == "stdout" );
     bool isSyslog = ( logType == "syslog" );
 
-    // k8sCluster 通用，始终可见
     // appName 仅 syslog
     appNameLabel->setVisible( isSyslog );
     appNameEdit->setVisible( isSyslog );
@@ -138,7 +134,6 @@ void VLogsQueryDialog::onButtonBoxClicked( QAbstractButton* button )
         if ( selectedRow_ >= 0 && selectedRow_ < services_.size() ) {
             services_[selectedRow_].name = nameEdit->text();
             services_[selectedRow_].logType = logTypeCombo->currentText();
-            services_[selectedRow_].k8sCluster = k8sClusterEdit->text();
             services_[selectedRow_].appName = appNameEdit->text();
             services_[selectedRow_].podProject = podProjectEdit->text();
             services_[selectedRow_].fields = fieldsEdit->text();

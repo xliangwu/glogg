@@ -11,6 +11,7 @@ VLogsQueryTask::VLogsQueryTask( QObject* parent ) :
 }
 
 void VLogsQueryTask::execute( const VLogsService& service,
+                               const QString& k8sCluster,
                                const QString& keyword,
                                const QString& start,
                                const QString& end,
@@ -22,7 +23,7 @@ void VLogsQueryTask::execute( const VLogsService& service,
     client_->setBaseUrl( config.baseUrl() );
 
     VLogsClient::QueryParams params;
-    params.query = buildQuery( service, keyword );
+    params.query = buildQuery( service, keyword, k8sCluster );
     params.start = start;
     params.end = end;
     params.limit = config.limit();
@@ -75,27 +76,35 @@ void VLogsQueryTask::onQueryFailed( const QString& errorMessage )
 }
 
 QString VLogsQueryTask::buildQuery( const VLogsService& service,
-                                     const QString& keyword ) const
+                                     const QString& keyword,
+                                     const QString& k8sCluster ) const
 {
-    QString query;
-
+    // 构造 {} 内的过滤条件
+    QString filter;
     if ( service.logType == "syslog" ) {
-        if ( service.k8sCluster.isEmpty() ) {
-            query = QString( "{app_name=\"%1\"} AND %2" )
-                        .arg( service.appName, keyword );
-        } else {
-            query = QString( "{app_name=\"%1\", k8scluster=\"%2\"} AND %3" )
-                        .arg( service.appName, service.k8sCluster, keyword );
-        }
+        filter = QString( "app_name=\"%1\"" ).arg( service.appName );
     }
     else { // stdout
-        query = QString( "{k8scluster=\"%1\", pod_project=\"%2\"} AND \"%3\"" )
-                    .arg( service.k8sCluster, service.podProject, keyword );
+        filter = QString( "pod_project=\"%1\"" ).arg( service.podProject );
+    }
 
+    // k8sCluster 可选：选中时才追加条件
+    if ( !k8sCluster.isEmpty() ) {
+        filter += QString( ", k8scluster=\"%1\"" ).arg( k8sCluster );
+    }
+
+    QString query;
+    if ( service.logType == "syslog" ) {
+        query = QString( "{%1} AND %2" ).arg( filter, keyword );
+    }
+    else { // stdout
+        query = QString( "{%1} AND \"%2\"" ).arg( filter, keyword );
         if ( !service.fields.isEmpty() ) {
             query += " | fields " + service.fields;
         }
     }
+
+    query += " | fields _time, _msg' | sort by (_time)";
 
     return query;
 }

@@ -542,6 +542,9 @@ void MainWindow::options()
     signalMux_.connect(&dialog, SIGNAL( optionsChanged() ), SLOT( applyConfiguration() ));
     dialog.exec();
     signalMux_.disconnect(&dialog, SIGNAL( optionsChanged() ), SLOT( applyConfiguration() ));
+
+    // 选项可能修改了 k8sCluster 候选列表，刷新查询栏
+    refreshVLogsServices();
 }
 
 // Opens the 'About' dialog box.
@@ -1113,16 +1116,19 @@ void MainWindow::refreshVLogsServices()
     GetPersistentInfo().retrieve( QString( "vlogsConfig" ) );
     auto config = Persistent<VLogsConfig>( "vlogsConfig" );
     vlogsQueryWidget_->refreshServices( config->services() );
+    vlogsQueryWidget_->refreshK8sClusters(
+        config->k8sClusters().split( ',', QString::SkipEmptyParts ) );
 }
 
 void MainWindow::executeVLogsQuery( const VLogsService& service,
+                                     const QString& k8sCluster,
                                      const QString& keyword,
                                      const QString& start,
                                      const QString& end )
 {
     GetPersistentInfo().retrieve( QString( "vlogsConfig" ) );
     auto config = Persistent<VLogsConfig>( "vlogsConfig" );
-    vlogsQueryTask_->execute( service, keyword, start, end, *config );
+    vlogsQueryTask_->execute( service, k8sCluster, keyword, start, end, *config );
 }
 
 void MainWindow::onVLogsFileReady( const QString& tempFilePath, const QString& tabTitle )
