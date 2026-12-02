@@ -37,6 +37,7 @@ TabbedCrawlerWidget::TabbedCrawlerWidget() : QTabWidget(),
             height: 20px; "
             "} "
             "QTabBar::close-button {\
+              image: url(:/images/darkclosebutton.png);\
               height: 12px; width: 12px;\
               subcontrol-origin: padding;\
               subcontrol-position: right;\
@@ -49,6 +50,7 @@ TabbedCrawlerWidget::TabbedCrawlerWidget() : QTabWidget(),
             " font-size: 9pt; "
             "} "
             "QTabBar::close-button {\
+              image: url(:/images/darkclosebutton.png);\
               height: 12px; width: 12px;\
               subcontrol-origin: padding;\
               subcontrol-position: right;\
