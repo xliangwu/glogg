@@ -45,6 +45,7 @@ class VLogsQueryTask : public QObject {
     QString buildQuery( const VLogsService& service,
                         const QString& keyword,
                         const QString& k8sCluster ) const;
+    QString extractMessages( const QString& responseText ) const;
     QString generateTempPath() const;
     QString generateTabTitle( const VLogsService& service ) const;
 

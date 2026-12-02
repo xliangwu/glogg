@@ -1,5 +1,11 @@
 #include "vlogsquerytask.h"
 
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QJsonArray>
+#include <QJsonValue>
+#include <QJsonParseError>
+
 VLogsQueryTask::VLogsQueryTask( QObject* parent ) :
     QObject( parent ),
     client_( new VLogsClient( this ) )
@@ -61,12 +67,59 @@ void VLogsQueryTask::onQueryFinished( const QString& responseText )
         out << QStringLiteral( "查询无结果 (Query returned 0 lines)\n" );
     }
     else {
-        out << responseText;
+        out << extractMessages( responseText );
     }
     file.close();
 
     emit fileReady( tempPath, generateTabTitle( currentService_ ) );
     emit queryFinished();
+}
+
+// 从单个 JSON 值（对象）中提取 _msg 字段，失败返回 null QString
+static QString msgFromValue( const QJsonValue& value )
+{
+    if ( !value.isObject() )
+        return QString();
+    const QJsonObject obj = value.toObject();
+    if ( !obj.contains( "_msg" ) )
+        return QString();
+    return obj.value( "_msg" ).toString();
+}
+
+QString VLogsQueryTask::extractMessages( const QString& responseText ) const
+{
+    QStringList messages;
+
+    // 优先尝试整体解析为 JSON 数组
+    QJsonParseError err;
+    const QJsonDocument doc = QJsonDocument::fromJson( responseText.toUtf8(), &err );
+    if ( err.error == QJsonParseError::NoError && doc.isArray() ) {
+        const QJsonArray arr = doc.array();
+        for ( const auto& v : arr ) {
+            const QString msg = msgFromValue( v );
+            if ( !msg.isNull() )
+                messages << msg;
+        }
+        if ( !messages.isEmpty() )
+            return messages.join( "\n" ) + "\n";
+    }
+
+    // 否则按行解析 NDJSON（每行一个 JSON 对象）
+    const QStringList rawLines = responseText.split( '\n', QString::SkipEmptyParts );
+    for ( const QString& raw : rawLines ) {
+        const QString trimmed = raw.trimmed();
+        if ( trimmed.isEmpty() )
+            continue;
+
+        QString msg = msgFromValue( QJsonDocument::fromJson( trimmed.toUtf8() ).object() );
+        // 解析失败或无 _msg 时回退为原始行
+        messages << ( msg.isNull() ? trimmed : msg );
+    }
+
+    if ( messages.isEmpty() )
+        return QStringLiteral( "查询无结果 (Query returned 0 lines)\n" );
+
+    return messages.join( "\n" ) + "\n";
 }
 
 void VLogsQueryTask::onQueryFailed( const QString& errorMessage )
