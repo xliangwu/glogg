@@ -37,9 +37,9 @@ TabbedCrawlerWidget::TabbedCrawlerWidget() : QTabWidget(),
             height: 20px; "
             "} "
             "QTabBar::close-button {\
-              height: 6px; width: 6px;\
+              height: 12px; width: 12px;\
               subcontrol-origin: padding;\
-              subcontrol-position: left;\
+              subcontrol-position: right;\
              }" );
 #else
     // On GTK style, it looks better with a smaller font
@@ -49,9 +49,9 @@ TabbedCrawlerWidget::TabbedCrawlerWidget() : QTabWidget(),
             " font-size: 9pt; "
             "} "
             "QTabBar::close-button {\
-              height: 6px; width: 6px;\
+              height: 12px; width: 12px;\
               subcontrol-origin: padding;\
-              subcontrol-position: left;\
+              subcontrol-position: right;\
              }" );
 #endif
     setTabBar( &myTabBar_ );
