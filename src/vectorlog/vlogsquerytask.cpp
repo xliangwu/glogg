@@ -55,8 +55,9 @@ void VLogsQueryTask::onQueryFinished( const QString& responseText )
     }
 
     QTextStream out( &file );
+    out.setCodec( "UTF-8" );
     if ( responseText.trimmed().isEmpty() ) {
-        out << "查询无结果 (Query returned 0 lines)\n";
+        out << QStringLiteral( "查询无结果 (Query returned 0 lines)\n" );
     }
     else {
         out << responseText;

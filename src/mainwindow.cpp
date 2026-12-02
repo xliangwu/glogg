@@ -1132,6 +1132,9 @@ void MainWindow::onVLogsFileReady( const QString& tempFilePath, const QString& t
             session_->open( tempFilePath.toStdString(),
                 []() { return new CrawlerWidget(); } ) );
 
+        // VLogs 结果始终为 UTF-8，强制以 UTF-8 显示避免自动检测误判
+        crawler_widget->setEncoding( Encoding::ENCODING_UTF8 );
+
         int index = mainTabWidget_.addTab( crawler_widget, tabTitle );
         mainTabWidget_.setCurrentIndex( index );
 
