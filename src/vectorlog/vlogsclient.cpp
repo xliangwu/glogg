@@ -60,15 +60,17 @@ bool VLogsClient::isBusy() const
 
 void VLogsClient::onReplyFinished( QNetworkReply* reply )
 {
+    // 无论是否当前请求，都先安排释放，避免 abort/重发时
+    // 旧 reply 的 finished 异步派发导致对象泄漏。
+    reply->deleteLater();
+
     if ( reply != currentReply_ )
         return;
 
     currentReply_ = nullptr;
 
-    if ( reply->error() == QNetworkReply::OperationCanceledError ) {
-        reply->deleteLater();
+    if ( reply->error() == QNetworkReply::OperationCanceledError )
         return;
-    }
 
     int statusCode = reply->attribute( QNetworkRequest::HttpStatusCodeAttribute ).toInt();
 
@@ -85,8 +87,6 @@ void VLogsClient::onReplyFinished( QNetworkReply* reply )
         QString responseText = QString::fromUtf8( reply->readAll() );
         emit queryFinished( responseText );
     }
-
-    reply->deleteLater();
 }
 
 QByteArray VLogsClient::buildAuthHeader() const

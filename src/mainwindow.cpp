@@ -688,17 +688,23 @@ void MainWindow::closeTab( int index )
 
     assert( widget );
 
-    // 清理远程查询临时文件
+    // 记录远程查询临时文件路径（若有）
     ViewInterface* view = dynamic_cast<ViewInterface*>( widget );
-    if ( view && virtualFileMap_.contains( view ) ) {
-        QFile::remove( virtualFileMap_.value( view ) );
-        virtualFileMap_.remove( view );
-    }
+    const bool hasVirtualFile = ( view && virtualFileMap_.contains( view ) );
+    const QString virtualFile =
+        hasVirtualFile ? virtualFileMap_.value( view ) : QString();
 
     widget->stopLoading();
     mainTabWidget_.removeTab( index );
     session_->close( widget );
+    // 必须先销毁 widget（释放 LogData 持有的文件句柄），再删除临时文件；
+    // 否则在 Windows 上因句柄仍被占用，QFile::remove() 会失败导致文件泄漏。
     delete widget;
+
+    if ( hasVirtualFile ) {
+        QFile::remove( virtualFile );
+        virtualFileMap_.remove( view );
+    }
 }
 
 void MainWindow::currentTabChanged( int index )

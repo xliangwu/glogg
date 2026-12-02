@@ -18,6 +18,7 @@
  */
 
 #include <QFileInfo>
+#include <QDir>
 
 #include <memory>
 
@@ -60,6 +61,16 @@ static void print_version();
 int main(int argc, char *argv[])
 {
     GloggApp app(argc, argv);
+
+    // 启动时清扫上次会话（含崩溃/kill 退出）残留的远程查询临时文件。
+    // 这也是 Windows 下 closeEvent 因文件句柄占用而删除失败的兜底机制。
+    {
+        QDir tempDir( QDir::tempPath() );
+        const QStringList staleFiles =
+            tempDir.entryList( { "glogg_vlogs_*.log" }, QDir::Files );
+        for ( const QString& f : staleFiles )
+            tempDir.remove( f );
+    }
 
     vector<string> filenames;
 
