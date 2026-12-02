@@ -3,7 +3,7 @@
  <class>VLogsQueryDialog</class>
  <widget class="QDialog" name="VLogsQueryDialog">
   <property name="geometry">
-   <rect><x>0</x><y>0</y><width>650</width><height>450</height></rect>
+   <rect><x>0</x><y>0</y><width>720</width><height>480</height></rect>
   </property>
   <property name="windowTitle">
    <string>服务管理</string>
@@ -37,13 +37,27 @@
      </widget>
      <widget class="QWidget" name="detailPanel">
       <layout class="QFormLayout" name="detailLayout">
+       <property name="fieldGrowthPolicy">
+        <enum>QFormLayout::AllNonFixedFieldsGrow</enum>
+       </property>
+       <property name="labelAlignment">
+        <set>Qt::AlignRight|Qt::AlignVCenter</set>
+       </property>
+       <property name="horizontalSpacing">
+        <number>10</number>
+       </property>
+       <property name="verticalSpacing">
+        <number>8</number>
+       </property>
        <item row="0" column="0">
         <widget class="QLabel" name="nameLabel">
          <property name="text"><string>名称:</string></property>
         </widget>
        </item>
        <item row="0" column="1">
-        <widget class="QLineEdit" name="nameEdit"/>
+        <widget class="QLineEdit" name="nameEdit">
+         <property name="minimumSize"><size><width>300</width><height>0</height></size></property>
+        </widget>
        </item>
        <item row="1" column="0">
         <widget class="QLabel" name="logTypeLabel">
@@ -52,6 +66,7 @@
        </item>
        <item row="1" column="1">
         <widget class="QComboBox" name="logTypeCombo">
+         <property name="minimumSize"><size><width>300</width><height>0</height></size></property>
          <item><property name="text"><string>stdout</string></property></item>
          <item><property name="text"><string>syslog</string></property></item>
         </widget>
@@ -62,7 +77,9 @@
         </widget>
        </item>
        <item row="2" column="1">
-        <widget class="QLineEdit" name="appNameEdit"/>
+        <widget class="QLineEdit" name="appNameEdit">
+         <property name="minimumSize"><size><width>300</width><height>0</height></size></property>
+        </widget>
        </item>
        <item row="3" column="0">
         <widget class="QLabel" name="podProjectLabel">
@@ -70,7 +87,9 @@
         </widget>
        </item>
        <item row="3" column="1">
-        <widget class="QLineEdit" name="podProjectEdit"/>
+        <widget class="QLineEdit" name="podProjectEdit">
+         <property name="minimumSize"><size><width>300</width><height>0</height></size></property>
+        </widget>
        </item>
       </layout>
      </widget>
