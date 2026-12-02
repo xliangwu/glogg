@@ -76,7 +76,6 @@ void VLogsQueryDialog::onServiceSelected( int row )
         services_[selectedRow_].logType = logTypeCombo->currentText();
         services_[selectedRow_].appName = appNameEdit->text();
         services_[selectedRow_].podProject = podProjectEdit->text();
-        services_[selectedRow_].fields = fieldsEdit->text();
     }
 
     selectedRow_ = row;
@@ -96,13 +95,11 @@ void VLogsQueryDialog::updateDetailPanel()
         logTypeCombo->setCurrentText( s.logType );
         appNameEdit->setText( s.appName );
         podProjectEdit->setText( s.podProject );
-        fieldsEdit->setText( s.fields );
         detailPanel->setEnabled( true );
     } else {
         nameEdit->clear();
         appNameEdit->clear();
         podProjectEdit->clear();
-        fieldsEdit->clear();
         detailPanel->setEnabled( false );
     }
     updateFieldVisibility();
@@ -117,11 +114,9 @@ void VLogsQueryDialog::updateFieldVisibility()
     // appName 仅 syslog
     appNameLabel->setVisible( isSyslog );
     appNameEdit->setVisible( isSyslog );
-    // podProject, fields 仅 stdout
+    // podProject 仅 stdout
     podProjectLabel->setVisible( isStdout );
     podProjectEdit->setVisible( isStdout );
-    fieldsLabel->setVisible( isStdout );
-    fieldsEdit->setVisible( isStdout );
 }
 
 void VLogsQueryDialog::onButtonBoxClicked( QAbstractButton* button )
@@ -136,7 +131,6 @@ void VLogsQueryDialog::onButtonBoxClicked( QAbstractButton* button )
             services_[selectedRow_].logType = logTypeCombo->currentText();
             services_[selectedRow_].appName = appNameEdit->text();
             services_[selectedRow_].podProject = podProjectEdit->text();
-            services_[selectedRow_].fields = fieldsEdit->text();
         }
         saveToConfig();
         populateList();

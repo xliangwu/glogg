@@ -18,7 +18,6 @@ struct VLogsService {
 
     // Stdout 参数
     QString podProject;     // pod_project 索引字段
-    QString fields;         // 可选 fields 过滤，如 "_time, pod_name, _msg"
 };
 
 // VictoriaLogs 远程查询配置

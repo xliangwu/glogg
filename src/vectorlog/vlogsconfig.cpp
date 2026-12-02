@@ -25,7 +25,6 @@ void VLogsConfig::saveToStorage( QSettings& settings ) const
         settings.setValue( QString( "%1/logType" ).arg( i + 1 ), s.logType );
         settings.setValue( QString( "%1/appName" ).arg( i + 1 ), s.appName );
         settings.setValue( QString( "%1/podProject" ).arg( i + 1 ), s.podProject );
-        settings.setValue( QString( "%1/fields" ).arg( i + 1 ), s.fields );
     }
     settings.endGroup();
 }
@@ -49,7 +48,6 @@ void VLogsConfig::retrieveFromStorage( QSettings& settings )
         s.logType = settings.value( QString( "%1/logType" ).arg( i + 1 ) ).toString();
         s.appName = settings.value( QString( "%1/appName" ).arg( i + 1 ) ).toString();
         s.podProject = settings.value( QString( "%1/podProject" ).arg( i + 1 ) ).toString();
-        s.fields = settings.value( QString( "%1/fields" ).arg( i + 1 ) ).toString();
         services_.append( s );
     }
     settings.endGroup();

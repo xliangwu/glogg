@@ -93,13 +93,9 @@ QString VLogsQueryTask::buildQuery( const VLogsService& service,
 
     QString filter = filters.join( ", " );
 
-    // 正确语法：{filter} AND "kw" | fields ... | sort by (_time)
-    QString fields = service.fields.isEmpty()
-                         ? QString( "_time, _msg" )
-                         : service.fields;
-
-    return QString( "{%1} AND \"%2\" | fields %3 | sort by (_time)" )
-               .arg( filter, keyword, fields );
+    // 正确语法：{filter} AND "kw" | fields _time, _msg | sort by (_time)
+    return QString( "{%1} AND \"%2\" | fields _time, _msg | sort by (_time)" )
+               .arg( filter, keyword );
 }
 
 QString VLogsQueryTask::generateTempPath() const
