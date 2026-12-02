@@ -7,8 +7,8 @@ VLogsQueryDialog::VLogsQueryDialog( QWidget* parent ) :
 {
     setupUi( this );
 
-    // 左侧列表窄、右侧属性面板宽，输入框更长更美观
-    splitter->setSizes( QList<int>() << 220 << 480 );
+    // 左侧列表 300px、右侧属性面板 400px
+    splitter->setSizes( QList<int>() << 300 << 400 );
 
     loadFromConfig();
     populateList();
