@@ -77,14 +77,11 @@ int TabbedCrawlerWidget::addTab( QWidget* page, const QString& label )
                 [ this, index ]( DataStatus status ) { setTabDataStatus( index, status ); } );
     }
 
-    // Display the icon on the left side (right side is reserved for close button)
-    QLabel* icon_label = new QLabel();
-    icon_label->setPixmap( olddata_icon_.pixmap( 11, 12 ) );
-    icon_label->setAlignment( Qt::AlignCenter );
-    myTabBar_.setTabButton( index, QTabBar::LeftSide, icon_label );
+    // Display the data status icon via setTabIcon (does not interfere
+    // with the close button on any platform)
+    setTabIcon( index, olddata_icon_ );
 
     LOG(logDEBUG) << "addTab, count = " << count();
-    LOG(logDEBUG) << "width = " << olddata_icon_.pixmap( 11, 12 ).devicePixelRatio();
 
     if ( count() > 1 )
         myTabBar_.show();
@@ -153,26 +150,20 @@ void TabbedCrawlerWidget::setTabDataStatus( int index, DataStatus status )
 {
     LOG(logDEBUG) << "TabbedCrawlerWidget::setTabDataStatus " << index;
 
-    QLabel* icon_label = dynamic_cast<QLabel*>(
-            myTabBar_.tabButton( index, QTabBar::LeftSide ) );
-
-    if ( icon_label ) {
-        const QIcon* icon;
-        switch ( status ) {
-            case DataStatus::OLD_DATA:
-                icon = &olddata_icon_;
-                break;
-            case DataStatus::NEW_DATA:
-                icon = &newdata_icon_;
-                break;
-            case DataStatus::NEW_FILTERED_DATA:
-                icon = &newfiltered_icon_;
-                break;
+    const QIcon* icon;
+    switch ( status ) {
+        case DataStatus::OLD_DATA:
+            icon = &olddata_icon_;
+            break;
+        case DataStatus::NEW_DATA:
+            icon = &newdata_icon_;
+            break;
+        case DataStatus::NEW_FILTERED_DATA:
+            icon = &newfiltered_icon_;
+            break;
         default:
             return;
-        }
-
-        icon_label->setPixmap ( icon->pixmap(12,12) );
-
     }
+
+    setTabIcon( index, *icon );
 }
