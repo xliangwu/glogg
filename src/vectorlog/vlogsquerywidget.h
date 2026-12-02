@@ -51,6 +51,8 @@ class VLogsQueryWidget : public QWidget {
     QString getStartTime() const;
     QString getEndTime() const;
     QString selectedK8sCluster() const;
+    // 解析 3 段式 recordId，第二段末 10 位为秒级时间戳；成功返回 true
+    bool recordIdTime( qint64& epochSecs ) const;
 
     QComboBox*    k8sClusterCombo_;
     QComboBox*    serviceCombo_;

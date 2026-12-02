@@ -159,6 +159,15 @@ void VLogsQueryWidget::onQueryClicked()
     }
 
     clearError();
+
+    // 3 段式 recordId：自动定位时间（前后各 10 分钟），无需手动选择
+    qint64 secs = 0;
+    if ( recordIdTime( secs ) ) {
+        timeRangeCombo_->setCurrentIndex( timeRangeCombo_->count() - 1 );
+        startDateTime_->setDateTime( QDateTime::fromSecsSinceEpoch( secs - 600 ) );
+        endDateTime_->setDateTime( QDateTime::fromSecsSinceEpoch( secs + 600 ) );
+    }
+
     emit queryRequested( services_.at( index ), selectedK8sCluster(), keyword,
                          getStartTime(), getEndTime() );
 }
@@ -175,8 +184,32 @@ void VLogsQueryWidget::onKeywordReturnPressed()
         onQueryClicked();
 }
 
+bool VLogsQueryWidget::recordIdTime( qint64& epochSecs ) const
+{
+    const QStringList parts = keywordEdit_->text().trimmed().split( ':' );
+    if ( parts.size() != 3 )
+        return false;
+
+    const QString seg = parts.at( 1 );
+    if ( seg.length() < 10 )
+        return false;
+
+    bool ok = false;
+    const qint64 v = seg.right( 10 ).toLongLong( &ok, 10 );
+    if ( !ok || v <= 0 )
+        return false;
+
+    epochSecs = v;
+    return true;
+}
+
 QString VLogsQueryWidget::getStartTime() const
 {
+    qint64 secs = 0;
+    if ( recordIdTime( secs ) )
+        return QDateTime::fromSecsSinceEpoch( secs - 600 )
+                   .toUTC().toString( Qt::ISODate );
+
     int index = timeRangeCombo_->currentIndex();
     if ( index == timeRangeCombo_->count() - 1 ) {
         // 自定义：RFC3339 格式
@@ -188,6 +221,11 @@ QString VLogsQueryWidget::getStartTime() const
 
 QString VLogsQueryWidget::getEndTime() const
 {
+    qint64 secs = 0;
+    if ( recordIdTime( secs ) )
+        return QDateTime::fromSecsSinceEpoch( secs + 600 )
+                   .toUTC().toString( Qt::ISODate );
+
     int index = timeRangeCombo_->currentIndex();
     if ( index == timeRangeCombo_->count() - 1 ) {
         return endDateTime_->dateTime().toUTC().toString( Qt::ISODate );
