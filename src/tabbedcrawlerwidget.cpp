@@ -77,11 +77,11 @@ int TabbedCrawlerWidget::addTab( QWidget* page, const QString& label )
                 [ this, index ]( DataStatus status ) { setTabDataStatus( index, status ); } );
     }
 
-    // Display the icon
+    // Display the icon on the left side (right side is reserved for close button)
     QLabel* icon_label = new QLabel();
     icon_label->setPixmap( olddata_icon_.pixmap( 11, 12 ) );
     icon_label->setAlignment( Qt::AlignCenter );
-    myTabBar_.setTabButton( index, QTabBar::RightSide, icon_label );
+    myTabBar_.setTabButton( index, QTabBar::LeftSide, icon_label );
 
     LOG(logDEBUG) << "addTab, count = " << count();
     LOG(logDEBUG) << "width = " << olddata_icon_.pixmap( 11, 12 ).devicePixelRatio();
@@ -154,7 +154,7 @@ void TabbedCrawlerWidget::setTabDataStatus( int index, DataStatus status )
     LOG(logDEBUG) << "TabbedCrawlerWidget::setTabDataStatus " << index;
 
     QLabel* icon_label = dynamic_cast<QLabel*>(
-            myTabBar_.tabButton( index, QTabBar::RightSide ) );
+            myTabBar_.tabButton( index, QTabBar::LeftSide ) );
 
     if ( icon_label ) {
         const QIcon* icon;
