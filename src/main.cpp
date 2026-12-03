@@ -62,16 +62,6 @@ int main(int argc, char *argv[])
 {
     GloggApp app(argc, argv);
 
-    // 启动时清扫上次会话（含崩溃/kill 退出）残留的远程查询临时文件。
-    // 这也是 Windows 下 closeEvent 因文件句柄占用而删除失败的兜底机制。
-    {
-        QDir tempDir( QDir::tempPath() );
-        const QStringList staleFiles =
-            tempDir.entryList( { "glogg_vlogs_*.log" }, QDir::Files );
-        for ( const QString& f : staleFiles )
-            tempDir.remove( f );
-    }
-
     vector<string> filenames;
 
     // Configuration
@@ -226,6 +216,18 @@ int main(int argc, char *argv[])
         // is it a problem?
         if ( externalCommunicator )
             externalCommunicator->startListening();
+    }
+
+    // 本进程已确认为主实例（未转发给已有实例后退出），此时才清扫上次
+    // 会话（含崩溃/kill 退出）残留的远程查询临时文件，避免用于转发的
+    // 临时进程误删正在运行实例的活动文件；也是 Windows 下 closeEvent 因
+    // 文件句柄占用而删除失败的兜底机制。
+    {
+        QDir tempDir( QDir::tempPath() );
+        const QStringList staleFiles =
+            tempDir.entryList( { "glogg_vlogs_*.log" }, QDir::Files );
+        for ( const QString& f : staleFiles )
+            tempDir.remove( f );
     }
 
     // Register types for Qt

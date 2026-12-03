@@ -693,6 +693,9 @@ void MainWindow::closeTab( int index )
     const bool hasVirtualFile = ( view && virtualFileMap_.contains( view ) );
     const QString virtualFile =
         hasVirtualFile ? virtualFileMap_.value( view ) : QString();
+    // view 仍有效时先从 map 移除，避免 delete 后用悬垂指针作 key
+    if ( hasVirtualFile )
+        virtualFileMap_.remove( view );
 
     widget->stopLoading();
     mainTabWidget_.removeTab( index );
@@ -701,10 +704,9 @@ void MainWindow::closeTab( int index )
     // 否则在 Windows 上因句柄仍被占用，QFile::remove() 会失败导致文件泄漏。
     delete widget;
 
-    if ( hasVirtualFile ) {
+    // widget 析构、文件句柄释放后再删物理文件
+    if ( hasVirtualFile )
         QFile::remove( virtualFile );
-        virtualFileMap_.remove( view );
-    }
 }
 
 void MainWindow::currentTabChanged( int index )
