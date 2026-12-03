@@ -1397,7 +1397,7 @@ void AbstractLogView::createMenu()
     connect( addToSearchAction_, SIGNAL( triggered() ),
             this, SLOT( addToSearch() ) );
 
-    viewLineAction_ = new QAction( tr("view line"), this );
+    viewLineAction_ = new QAction( tr("text view"), this );
     viewLineAction_->setStatusTip(
             tr("Show the full content of this line with wrapping") );
     viewLineAction_->setEnabled( false );
@@ -1495,7 +1495,7 @@ void AbstractLogView::showLineView()
         return;
 
     QDialog dialog( this );
-    dialog.setWindowTitle( tr( "Line View" ) );
+    dialog.setWindowTitle( tr( "Text View" ) );
     dialog.resize( 700, 300 );
 
     auto* layout = new QVBoxLayout( &dialog );
