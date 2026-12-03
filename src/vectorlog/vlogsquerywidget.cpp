@@ -186,7 +186,21 @@ void VLogsQueryWidget::onKeywordReturnPressed()
 
 bool VLogsQueryWidget::recordIdTime( qint64& epochSecs ) const
 {
-    const QStringList parts = keywordEdit_->text().trimmed().split( ':' );
+    const QString text = keywordEdit_->text().trimmed();
+
+    // 支持多种分隔符：URL 编码的 %25253A、%3A，以及原始的 ':'。
+    // 按从长到短依次尝试，取第一个能切成 3 段的分隔符，
+    // 避免短分隔符作为长分隔符子串造成误匹配。
+    static const QStringList separators = { "%25253A", "%3A", ":" };
+
+    QStringList parts;
+    for ( const QString& sep : separators ) {
+        const QStringList candidate = text.split( sep );
+        if ( candidate.size() == 3 ) {
+            parts = candidate;
+            break;
+        }
+    }
     if ( parts.size() != 3 )
         return false;
 
