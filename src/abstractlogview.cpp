@@ -46,6 +46,7 @@
 #include <QVBoxLayout>
 #include <QDialogButtonBox>
 #include <QFontDatabase>
+#include <QTextOption>
 
 #include "log.h"
 
@@ -389,15 +390,17 @@ void AbstractLogView::mousePressEvent( QMouseEvent* mouseEvent )
         if ( config->mainRegexpType() != ExtendedRegexp )
             addToSearchAction_->setEnabled( false );
 
-        // "json view" only makes sense when the clicked line contains
-        // a LOGBUSSTART|...|LOGBUSEND payload
+        // "json view" / "view line" 依赖被点击行的内容
         jsonViewContent_.clear();
+        lineViewContent_.clear();
         int clicked_line = convertCoordToLine( mouseEvent->y() );
         if ( clicked_line >= 0 && clicked_line < logData->getNbLine() ) {
-            jsonViewContent_ = extractLogBusJson(
-                    logData->getLineString( clicked_line ) );
+            const QString line = logData->getLineString( clicked_line );
+            jsonViewContent_ = extractLogBusJson( line );
+            lineViewContent_ = line;
         }
         jsonViewAction_->setEnabled( !jsonViewContent_.isNull() );
+        viewLineAction_->setEnabled( !lineViewContent_.isNull() );
 
         // Display the popup (blocking)
         popupMenu_->exec( QCursor::pos() );
@@ -1394,6 +1397,13 @@ void AbstractLogView::createMenu()
     connect( addToSearchAction_, SIGNAL( triggered() ),
             this, SLOT( addToSearch() ) );
 
+    viewLineAction_ = new QAction( tr("view line"), this );
+    viewLineAction_->setStatusTip(
+            tr("Show the full content of this line with wrapping") );
+    viewLineAction_->setEnabled( false );
+    connect( viewLineAction_, SIGNAL( triggered() ),
+            this, SLOT( showLineView() ) );
+
     jsonViewAction_ = new QAction( tr("json view"), this );
     jsonViewAction_->setStatusTip(
             tr("Show the LOGBUS JSON content of this line formatted") );
@@ -1408,6 +1418,7 @@ void AbstractLogView::createMenu()
     popupMenu_->addAction( findPreviousAction_ );
     popupMenu_->addAction( addToSearchAction_ );
     popupMenu_->addSeparator();
+    popupMenu_->addAction( viewLineAction_ );
     popupMenu_->addAction( jsonViewAction_ );
 }
 
@@ -1469,6 +1480,32 @@ void AbstractLogView::showJsonView()
     text->setReadOnly( true );
     text->setFont( QFontDatabase::systemFont( QFontDatabase::FixedFont ) );
     text->setPlainText( pretty );
+    layout->addWidget( text );
+
+    auto* buttons = new QDialogButtonBox( QDialogButtonBox::Close, &dialog );
+    connect( buttons, &QDialogButtonBox::rejected, &dialog, &QDialog::reject );
+    layout->addWidget( buttons );
+
+    dialog.exec();
+}
+
+void AbstractLogView::showLineView()
+{
+    if ( lineViewContent_.isNull() )
+        return;
+
+    QDialog dialog( this );
+    dialog.setWindowTitle( tr( "Line View" ) );
+    dialog.resize( 700, 300 );
+
+    auto* layout = new QVBoxLayout( &dialog );
+    auto* text = new QTextEdit( &dialog );
+    text->setReadOnly( true );
+    text->setFont( QFontDatabase::systemFont( QFontDatabase::FixedFont ) );
+    // 支持换行：按控件宽度自动折行，无空格的长行也在任意位置折行
+    text->setLineWrapMode( QTextEdit::WidgetWidth );
+    text->setWordWrapMode( QTextOption::WrapAtWordBoundaryOrAnywhere );
+    text->setPlainText( lineViewContent_ );
     layout->addWidget( text );
 
     auto* buttons = new QDialogButtonBox( QDialogButtonBox::Close, &dialog );

@@ -283,6 +283,7 @@ class AbstractLogView :
     void findPreviousSelected();
     void copy();
     void showJsonView();
+    void showLineView();
 
   private:
     // 提取行内 LOGBUSSTART|...|LOGBUSEND 中的 JSON 内容，无则返回 null
@@ -357,8 +358,11 @@ class AbstractLogView :
     QAction* findPreviousAction_;
     QAction* addToSearchAction_;
     QAction* jsonViewAction_;
+    QAction* viewLineAction_;
     // 右键时提取的 LOGBUS JSON 内容（供 json view 使用）
     QString jsonViewContent_;
+    // 右键时被点击行的完整内容（供 view line 使用）
+    QString lineViewContent_;
 
     // Pointer to the CrawlerWidget's QFP object
     const QuickFindPattern* const quickFindPattern_;
