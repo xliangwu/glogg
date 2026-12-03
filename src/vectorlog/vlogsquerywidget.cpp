@@ -91,7 +91,9 @@ void VLogsQueryWidget::setupUi()
     connect( stopButton_, &QToolButton::clicked,
              this, &VLogsQueryWidget::abortRequested );
     connect( keywordEdit_, &QLineEdit::returnPressed,
-             this, &VLogsQueryWidget::onKeywordReturnPressed );
+             this, &VLogsQueryWidget::onQueryReturnPressed );
+    connect( excludeEdit_, &QLineEdit::returnPressed,
+             this, &VLogsQueryWidget::onQueryReturnPressed );
     connect( timeRangeCombo_, QOverload<int>::of( &QComboBox::currentIndexChanged ),
              this, &VLogsQueryWidget::onTimeRangeChanged );
 }
@@ -188,7 +190,7 @@ void VLogsQueryWidget::onTimeRangeChanged( int index )
     customTimeWidget_->setVisible( index == timeRangeCombo_->count() - 1 );
 }
 
-void VLogsQueryWidget::onKeywordReturnPressed()
+void VLogsQueryWidget::onQueryReturnPressed()
 {
     if ( queryButton_->isEnabled() )
         onQueryClicked();

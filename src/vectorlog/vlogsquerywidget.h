@@ -45,7 +45,7 @@ class VLogsQueryWidget : public QWidget {
   private slots:
     void onQueryClicked();
     void onTimeRangeChanged( int index );
-    void onKeywordReturnPressed();
+    void onQueryReturnPressed();
 
   private:
     void setupUi();
