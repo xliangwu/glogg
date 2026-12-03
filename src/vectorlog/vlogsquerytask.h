@@ -22,6 +22,7 @@ class VLogsQueryTask : public QObject {
     void execute( const VLogsService& service,
                   const QString& k8sCluster,
                   const QString& keyword,
+                  const QString& exclude,
                   const QString& start,
                   const QString& end,
                   const VLogsConfig& config );
@@ -44,7 +45,10 @@ class VLogsQueryTask : public QObject {
   private:
     QString buildQuery( const VLogsService& service,
                         const QString& keyword,
+                        const QString& exclude,
                         const QString& k8sCluster ) const;
+    // 将排除输入构造为 LogsQL 排除语法：每个词/短语前加 '-'
+    QString buildExcludeClause( const QString& exclude ) const;
     QString extractMessages( const QString& responseText ) const;
     QString generateTempPath() const;
     QString generateTabTitle( const VLogsService& service ) const;

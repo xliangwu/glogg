@@ -36,6 +36,7 @@ class VLogsQueryWidget : public QWidget {
     void queryRequested( const VLogsService& service,
                          const QString& k8sCluster,
                          const QString& keyword,
+                         const QString& exclude,
                          const QString& start,
                          const QString& end );
     // 用户点击停止
@@ -58,6 +59,7 @@ class VLogsQueryWidget : public QWidget {
     QComboBox*    k8sClusterCombo_;
     QComboBox*    serviceCombo_;
     QLineEdit*    keywordEdit_;
+    QLineEdit*    excludeEdit_;
     QComboBox*    timeRangeCombo_;
     QToolButton*  queryButton_;
     QToolButton*  stopButton_;

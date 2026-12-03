@@ -32,6 +32,14 @@ void VLogsQueryWidget::setupUi()
     keywordEdit_->setMinimumWidth( 200 );
     queryLayout->addWidget( keywordEdit_ );
 
+    queryLayout->addWidget( new QLabel( "排除:" ) );
+    excludeEdit_ = new QLineEdit();
+    excludeEdit_->setPlaceholderText( QStringLiteral( "如 \"hello world\" \"test123\"" ) );
+    excludeEdit_->setToolTip( QStringLiteral(
+            "排除包含这些词/短语的结果，多个用空格分隔，含空格的短语用双引号包裹" ) );
+    excludeEdit_->setMinimumWidth( 160 );
+    queryLayout->addWidget( excludeEdit_ );
+
     queryLayout->addWidget( new QLabel( "时间:" ) );
     timeRangeCombo_ = new QComboBox();
     timeRangeCombo_->addItems( { "10m", "30m", "1h", "6h", "12h", "24h", "2d", "自定义..." } );
@@ -130,6 +138,7 @@ void VLogsQueryWidget::setBusy( bool busy )
     queryButton_->setEnabled( !busy && !services_.isEmpty() );
     stopButton_->setEnabled( busy );
     keywordEdit_->setEnabled( !busy );
+    excludeEdit_->setEnabled( !busy );
     k8sClusterCombo_->setEnabled( !busy );
     serviceCombo_->setEnabled( !busy );
     timeRangeCombo_->setEnabled( !busy );
@@ -169,6 +178,7 @@ void VLogsQueryWidget::onQueryClicked()
     }
 
     emit queryRequested( services_.at( index ), selectedK8sCluster(), keyword,
+                         excludeEdit_->text().trimmed(),
                          getStartTime(), getEndTime() );
 }
 

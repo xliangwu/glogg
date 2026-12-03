@@ -5,6 +5,7 @@
 #include <QJsonArray>
 #include <QJsonValue>
 #include <QJsonParseError>
+#include <QRegularExpression>
 
 VLogsQueryTask::VLogsQueryTask( QObject* parent ) :
     QObject( parent ),
@@ -19,6 +20,7 @@ VLogsQueryTask::VLogsQueryTask( QObject* parent ) :
 void VLogsQueryTask::execute( const VLogsService& service,
                                const QString& k8sCluster,
                                const QString& keyword,
+                               const QString& exclude,
                                const QString& start,
                                const QString& end,
                                const VLogsConfig& config )
@@ -29,7 +31,7 @@ void VLogsQueryTask::execute( const VLogsService& service,
     client_->setBaseUrl( config.baseUrl() );
 
     VLogsClient::QueryParams params;
-    params.query = buildQuery( service, keyword, k8sCluster );
+    params.query = buildQuery( service, keyword, exclude, k8sCluster );
     params.start = start;
     params.end = end;
     params.limit = config.limit();
@@ -130,6 +132,7 @@ void VLogsQueryTask::onQueryFailed( const QString& errorMessage )
 
 QString VLogsQueryTask::buildQuery( const VLogsService& service,
                                      const QString& keyword,
+                                     const QString& exclude,
                                      const QString& k8sCluster ) const
 {
     // 构造 {} 内的过滤条件，k8scluster 置前（与官方示例顺序一致）
@@ -146,9 +149,34 @@ QString VLogsQueryTask::buildQuery( const VLogsService& service,
 
     QString filter = filters.join( ", " );
 
-    // 正确语法：{filter} AND "kw" | fields _time, _msg | sort by (_time)
-    return QString( "{%1} AND \"%2\" | fields _time, _msg | sort by (_time)" )
-               .arg( filter, keyword );
+    // 正确语法：{filter} AND "kw" [-"excl" ...] | fields _time, _msg | sort by (_time)
+    QString query = QString( "{%1} AND \"%2\"" ).arg( filter, keyword );
+
+    const QString excludeClause = buildExcludeClause( exclude );
+    if ( !excludeClause.isEmpty() )
+        query += " " + excludeClause;
+
+    query += " | fields _time, _msg | sort by (_time)";
+    return query;
+}
+
+QString VLogsQueryTask::buildExcludeClause( const QString& exclude ) const
+{
+    const QString text = exclude.trimmed();
+    if ( text.isEmpty() )
+        return QString();
+
+    // 按「双引号短语」或「空白分隔的裸词」切分，每个片段前加 '-'。
+    // 例如输入："hello world" "test123"  →  -"hello world" -"test123"
+    QStringList clauses;
+    static const QRegularExpression re( R"("[^"]*"|\S+)" );
+    QRegularExpressionMatchIterator it = re.globalMatch( text );
+    while ( it.hasNext() ) {
+        const QString token = it.next().captured();
+        if ( !token.isEmpty() )
+            clauses << "-" + token;
+    }
+    return clauses.join( " " );
 }
 
 QString VLogsQueryTask::generateTempPath() const

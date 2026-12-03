@@ -133,6 +133,7 @@ class MainWindow : public QMainWindow
     void executeVLogsQuery( const VLogsService& service,
                             const QString& k8sCluster,
                             const QString& keyword,
+                            const QString& exclude,
                             const QString& start, const QString& end );
     void onVLogsFileReady( const QString& tempFilePath, const QString& tabTitle );
     void onVLogsQueryFailed( const QString& errorMessage );
