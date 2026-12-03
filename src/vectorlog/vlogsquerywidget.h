@@ -55,6 +55,8 @@ class VLogsQueryWidget : public QWidget {
     // 解析 3 段式 recordId（分隔符支持 ':' / %3A / %25253A），
     // 第二段末 10 位为秒级时间戳；成功返回 true
     bool recordIdTime( qint64& epochSecs ) const;
+    // 切换自定义时间控件（开始/结束标签与编辑器）的可见性
+    void setCustomTimeVisible( bool visible );
 
     QComboBox*    k8sClusterCombo_;
     QComboBox*    serviceCombo_;
@@ -65,8 +67,9 @@ class VLogsQueryWidget : public QWidget {
     QToolButton*  stopButton_;
     QLabel*       errorLabel_;
 
-    // 自定义时间区域
-    QWidget*       customTimeWidget_;
+    // 自定义时间区域（内联到第二行，默认隐藏）
+    QLabel*        customTimeStartLabel_;
+    QLabel*        customTimeEndLabel_;
     QDateTimeEdit* startDateTime_;
     QDateTimeEdit* endDateTime_;
 

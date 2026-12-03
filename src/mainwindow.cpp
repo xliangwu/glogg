@@ -802,13 +802,17 @@ void MainWindow::newVersionNotification( const QString& new_version )
 // Closes the application
 void MainWindow::closeEvent( QCloseEvent *event )
 {
-    // 清理所有远程查询临时文件
+    // 必须先保存会话：此时 virtualFileMap_ 仍有效，writeSettings()
+    // 才能正确跳过远程查询 Tab；否则这些已删临时文件的路径会被
+    // 写入会话，下次启动时尝试打开不存在的文件。
+    writeSettings();
+
+    // 再清理所有远程查询临时文件
     for ( auto it = virtualFileMap_.begin(); it != virtualFileMap_.end(); ++it ) {
         QFile::remove( it.value() );
     }
     virtualFileMap_.clear();
 
-    writeSettings();
     event->accept();
 }
 

@@ -132,7 +132,7 @@ else {
 
     exists( $$BOOST_PATH/libs/smart_ptr/src/sp_collector.cpp ) {
         message( "'old' version of Boost" )
-        SOURCES += $$BOOST_PATH/libs/smart_ptr/src/*.cpp
+        SOURCES += $$files($$BOOST_PATH/libs/smart_ptr/src/*.cpp)
     }
     else {
         message( "'new' version of Boost" )

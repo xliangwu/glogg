@@ -130,6 +130,16 @@ void VLogsQueryTask::onQueryFailed( const QString& errorMessage )
     emit queryFinished();
 }
 
+// 转义 LogsQL 双引号字符串中的特殊字符（反斜杠与双引号），
+// 避免用户输入含 '"' 时破坏查询语法导致 400。
+static QString escapeLogsQL( const QString& in )
+{
+    QString s = in;
+    s.replace( "\\", "\\\\" );
+    s.replace( "\"", "\\\"" );
+    return s;
+}
+
 QString VLogsQueryTask::buildQuery( const VLogsService& service,
                                      const QString& keyword,
                                      const QString& exclude,
@@ -150,7 +160,7 @@ QString VLogsQueryTask::buildQuery( const VLogsService& service,
     QString filter = filters.join( ", " );
 
     // 正确语法：{filter} AND "kw" [-"excl" ...] | fields _time, _msg | sort by (_time)
-    QString query = QString( "{%1} AND \"%2\"" ).arg( filter, keyword );
+    QString query = QString( "{%1} AND \"%2\"" ).arg( filter, escapeLogsQL( keyword ) );
 
     const QString excludeClause = buildExcludeClause( exclude );
     if ( !excludeClause.isEmpty() )

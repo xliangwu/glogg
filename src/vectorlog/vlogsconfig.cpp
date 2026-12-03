@@ -1,7 +1,7 @@
 #include "vlogsconfig.h"
 
 VLogsConfig::VLogsConfig() :
-    baseUrl_( "https://vlogs-api.aispeech.com" ),
+    baseUrl_( "http://vlogs-api.aispeech.com" ),
     limit_( 5000 ),
     k8sClusters_( "d1-prod,d2-prod,d3-prod" )
 {
@@ -34,7 +34,7 @@ void VLogsConfig::retrieveFromStorage( QSettings& settings )
     settings.beginGroup( "vlogs" );
     username_ = settings.value( "username" ).toString();
     password_ = settings.value( "password" ).toString();
-    baseUrl_ = settings.value( "baseUrl", "https://vlogs-api.aispeech.com" ).toString();
+    baseUrl_ = settings.value( "baseUrl", "http://vlogs-api.aispeech.com" ).toString();
     limit_ = settings.value( "limit", 5000 ).toInt();
     k8sClusters_ = settings.value( "k8sClusters", "d1-prod,d2-prod,d3-prod" ).toString();
     settings.endGroup();

@@ -1,5 +1,7 @@
 #include "vlogsquerywidget.h"
 
+#include <QFontMetrics>
+
 VLogsQueryWidget::VLogsQueryWidget( QWidget* parent ) :
     QWidget( parent )
 {
@@ -8,76 +10,114 @@ VLogsQueryWidget::VLogsQueryWidget( QWidget* parent ) :
 
 void VLogsQueryWidget::setupUi()
 {
+    // 整体样式：浅背景 + 底部边框，与下方 Tab 内容区形成视觉分隔；
+    // 同时对查询/停止按钮上色以区分主次操作。
+    setObjectName( QStringLiteral( "vlogsQueryBar" ) );
+    setStyleSheet( QStringLiteral(
+        "#vlogsQueryBar {"
+        "  background-color: #f6f7f9;"
+        "  border-bottom: 1px solid #c8ccd2;"
+        "}"
+        "#vlogsQueryBar QLabel { color: #3c4043; }"
+        "QToolButton#vlogsQueryButton {"
+        "  background-color: #1a73e8; color: white;"
+        "  border: 1px solid #1666cc; border-radius: 3px;"
+        "  padding: 4px 14px; font-weight: bold;"
+        "}"
+        "QToolButton#vlogsQueryButton:hover  { background-color: #2b81eb; }"
+        "QToolButton#vlogsQueryButton:pressed{ background-color: #1666cc; }"
+        "QToolButton#vlogsQueryButton:disabled {"
+        "  background-color: #d5d9de; border-color: #b6bbc2; color: #80868b;"
+        "}"
+        "QToolButton#vlogsStopButton {"
+        "  background-color: #e74c3c; color: white;"
+        "  border: 1px solid #c0392b; border-radius: 3px;"
+        "  padding: 4px 14px;"
+        "}"
+        "QToolButton#vlogsStopButton:hover   { background-color: #ec6a5c; }"
+        "QToolButton#vlogsStopButton:pressed { background-color: #c0392b; }"
+        "QToolButton#vlogsStopButton:disabled {"
+        "  background-color: #d5d9de; border-color: #b6bbc2; color: #80868b;"
+        "}" ) );
+
     auto* mainLayout = new QVBoxLayout( this );
-    mainLayout->setContentsMargins( 4, 2, 4, 2 );
+    mainLayout->setContentsMargins( 8, 6, 8, 6 );
     mainLayout->setSpacing( 4 );
 
-    // 第一行：主查询栏
-    auto* queryLayout = new QHBoxLayout();
-    queryLayout->setSpacing( 6 );
+    // 关键词/排除输入框上限：约能容纳 100 个字符（依据当前字体度量）
+    const QFontMetrics fm( font() );
+    const int editMaxWidth = fm.horizontalAdvance( QString( 100, QLatin1Char( 'x' ) ) ) + 12;
 
-    queryLayout->addWidget( new QLabel( "k8sCluster:" ) );
+    // 第一行：高频主操作（集群/服务/关键词/按钮）
+    auto* row1 = new QHBoxLayout();
+    row1->setSpacing( 6 );
+
+    row1->addWidget( new QLabel( "k8sCluster:" ) );
     k8sClusterCombo_ = new QComboBox();
     k8sClusterCombo_->setMinimumWidth( 100 );
-    queryLayout->addWidget( k8sClusterCombo_ );
+    row1->addWidget( k8sClusterCombo_ );
 
-    queryLayout->addWidget( new QLabel( "服务:" ) );
+    row1->addWidget( new QLabel( "服务:" ) );
     serviceCombo_ = new QComboBox();
-    serviceCombo_->setMinimumWidth( 120 );
-    queryLayout->addWidget( serviceCombo_ );
+    serviceCombo_->setMinimumWidth( 140 );
+    row1->addWidget( serviceCombo_ );
 
-    queryLayout->addWidget( new QLabel( "关键词:" ) );
+    row1->addWidget( new QLabel( "关键词:" ) );
     keywordEdit_ = new QLineEdit();
     keywordEdit_->setPlaceholderText( "输入 recordId 等关键词..." );
-    keywordEdit_->setMinimumWidth( 200 );
-    queryLayout->addWidget( keywordEdit_ );
+    keywordEdit_->setMinimumWidth( 220 );
+    keywordEdit_->setMaximumWidth( editMaxWidth );
+    row1->addWidget( keywordEdit_ );
 
-    queryLayout->addWidget( new QLabel( "排除:" ) );
+    queryButton_ = new QToolButton();
+    queryButton_->setObjectName( QStringLiteral( "vlogsQueryButton" ) );
+    queryButton_->setText( "查询" );
+    row1->addWidget( queryButton_ );
+
+    stopButton_ = new QToolButton();
+    stopButton_->setObjectName( QStringLiteral( "vlogsStopButton" ) );
+    stopButton_->setText( "停止" );
+    stopButton_->setEnabled( false );
+    row1->addWidget( stopButton_ );
+
+    row1->addStretch();
+    mainLayout->addLayout( row1 );
+
+    // 第二行：辅助条件（排除/时间，自定义时间内联展示）
+    auto* row2 = new QHBoxLayout();
+    row2->setSpacing( 6 );
+
+    row2->addWidget( new QLabel( "排除:" ) );
     excludeEdit_ = new QLineEdit();
     excludeEdit_->setPlaceholderText( QStringLiteral( "如 \"hello world\" \"test123\"" ) );
     excludeEdit_->setToolTip( QStringLiteral(
             "排除包含这些词/短语的结果，多个用空格分隔，含空格的短语用双引号包裹" ) );
-    excludeEdit_->setMinimumWidth( 160 );
-    queryLayout->addWidget( excludeEdit_ );
+    excludeEdit_->setMinimumWidth( 200 );
+    excludeEdit_->setMaximumWidth( editMaxWidth );
+    row2->addWidget( excludeEdit_ );
 
-    queryLayout->addWidget( new QLabel( "时间:" ) );
+    row2->addWidget( new QLabel( "时间:" ) );
     timeRangeCombo_ = new QComboBox();
     timeRangeCombo_->addItems( { "10m", "30m", "1h", "6h", "12h", "24h", "2d", "自定义..." } );
-    queryLayout->addWidget( timeRangeCombo_ );
+    row2->addWidget( timeRangeCombo_ );
 
-    queryButton_ = new QToolButton();
-    queryButton_->setText( "查询" );
-    queryLayout->addWidget( queryButton_ );
-
-    stopButton_ = new QToolButton();
-    stopButton_->setText( "停止" );
-    stopButton_->setEnabled( false );
-    queryLayout->addWidget( stopButton_ );
-
-    queryLayout->addStretch();
-    mainLayout->addLayout( queryLayout );
-
-    // 第二行：自定义时间（默认隐藏）
-    customTimeWidget_ = new QWidget();
-    auto* customLayout = new QHBoxLayout( customTimeWidget_ );
-    customLayout->setContentsMargins( 0, 0, 0, 0 );
-    customLayout->setSpacing( 6 );
-
-    customLayout->addWidget( new QLabel( "开始:" ) );
+    // 自定义时间内联控件（默认隐藏）
+    customTimeStartLabel_ = new QLabel( "开始:" );
     startDateTime_ = new QDateTimeEdit( QDateTime::currentDateTime().addSecs( -3600 ) );
     startDateTime_->setDisplayFormat( "yyyy-MM-dd HH:mm" );
     startDateTime_->setCalendarPopup( true );
-    customLayout->addWidget( startDateTime_ );
-
-    customLayout->addWidget( new QLabel( "结束:" ) );
+    customTimeEndLabel_ = new QLabel( "结束:" );
     endDateTime_ = new QDateTimeEdit( QDateTime::currentDateTime() );
     endDateTime_->setDisplayFormat( "yyyy-MM-dd HH:mm" );
     endDateTime_->setCalendarPopup( true );
-    customLayout->addWidget( endDateTime_ );
+    row2->addWidget( customTimeStartLabel_ );
+    row2->addWidget( startDateTime_ );
+    row2->addWidget( customTimeEndLabel_ );
+    row2->addWidget( endDateTime_ );
+    setCustomTimeVisible( false );
 
-    customLayout->addStretch();
-    customTimeWidget_->setVisible( false );
-    mainLayout->addWidget( customTimeWidget_ );
+    row2->addStretch();
+    mainLayout->addLayout( row2 );
 
     // 第三行：错误信息（默认隐藏）
     errorLabel_ = new QLabel();
@@ -96,6 +136,14 @@ void VLogsQueryWidget::setupUi()
              this, &VLogsQueryWidget::onQueryReturnPressed );
     connect( timeRangeCombo_, QOverload<int>::of( &QComboBox::currentIndexChanged ),
              this, &VLogsQueryWidget::onTimeRangeChanged );
+}
+
+void VLogsQueryWidget::setCustomTimeVisible( bool visible )
+{
+    customTimeStartLabel_->setVisible( visible );
+    startDateTime_->setVisible( visible );
+    customTimeEndLabel_->setVisible( visible );
+    endDateTime_->setVisible( visible );
 }
 
 void VLogsQueryWidget::refreshServices( const QList<VLogsService>& services )
@@ -186,8 +234,8 @@ void VLogsQueryWidget::onQueryClicked()
 
 void VLogsQueryWidget::onTimeRangeChanged( int index )
 {
-    // 最后一项是"自定义..."
-    customTimeWidget_->setVisible( index == timeRangeCombo_->count() - 1 );
+    // 最后一项是“自定义...”
+    setCustomTimeVisible( index == timeRangeCombo_->count() - 1 );
 }
 
 void VLogsQueryWidget::onQueryReturnPressed()
