@@ -21,6 +21,7 @@
 #define WINWATCHTOWERDRIVER_H
 
 #include <atomic>
+#include <functional>
 #include <thread>
 #include <mutex>
 #include <condition_variable>

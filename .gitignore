@@ -38,3 +38,8 @@ tests/build/
 /.moc
 /.qmake.stash
 .DS_Store
+/.build-tools/
+/.deps/
+/build-win64/
+/aqtinstall.log
+/build-windows.log
